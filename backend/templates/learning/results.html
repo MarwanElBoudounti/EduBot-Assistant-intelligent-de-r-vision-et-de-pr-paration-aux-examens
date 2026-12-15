@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Mes résultats" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Mes résultats" %}</h1>
+<section class="panel"><h2>{% trans "Quiz" %}</h2>{% for attempt in attempts %}<p>{{ attempt.quiz.title }} · {{ attempt.score }} / {{ attempt.max_score }}</p>{% empty %}<p class="muted">{% trans "Aucune note pour le moment." %}</p>{% endfor %}</section>
+<section class="panel" style="margin-top:16px"><h2>{% trans "Examens blancs" %}</h2>{% for exam in exams %}<p>{{ exam.title }} · {{ exam.score }} / {{ exam.max_score }}</p>{% empty %}<p class="muted">{% trans "Aucun examen rendu." %}</p>{% endfor %}</section>
+{% endblock %}

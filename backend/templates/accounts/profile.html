@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Profil" %}{% endblock %}
+{% block content %}
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  <form class="panel" method="post">
+    {% csrf_token %}
+    <h1>{% trans "Profil" %}</h1>
+    <p class="muted">{% trans "Rôle" %} : {{ user.profile.get_role_display }}</p>
+    {{ form.as_p }}
+    <button class="btn" type="submit">{% trans "Enregistrer" %}</button>
+  </form>
+  <form class="panel" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="password">
+    <h2>{% trans "Mot de passe" %}</h2>
+    {{ password_form.as_p }}
+    <button class="btn" type="submit">{% trans "Mettre à jour" %}</button>
+  </form>
+</div>
+{% endblock %}

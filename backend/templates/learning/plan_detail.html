@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ plan.title }}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+  <div>
+    <h1 style="margin:0">{{ plan.title }}</h1>
+    <p class="muted">
+      {{ plan.get_priority_display }}
+      {% if plan.subject %}· {{ plan.subject.name }}{% endif %}
+      {% if plan.exam_date %}· {{ plan.exam_date }}{% endif %}
+      · <span class="badge badge-{{ plan.status }}">{{ plan.status }}</span>
+      {% if plan.is_mock %}· {% trans "simulation" %}{% endif %}
+    </p>
+  </div>
+  <a class="btn-ghost" href="{% url 'learning:plan_edit' plan.id %}">{% trans "Modifier" %}</a>
+</header>
+<section class="panel" style="margin-top:16px">
+  <h2>{% trans "Disponibilités" %}</h2>
+  <p>{{ plan.availability|default:"—" }}</p>
+  <h2>{% trans "Notes" %}</h2>
+  <p>{{ plan.notes|default:"—" }}</p>
+</section>
+<section class="panel" style="margin-top:16px">
+  <h2>{% trans "Proposition de l'assistant" %}</h2>
+  {% if html %}
+    <div class="markdown">{{ html|safe }}</div>
+  {% elif plan.status == "pending_review" %}
+    <p>{% trans "La proposition est en attente de validation. Son contenu reste masqué." %}</p>
+  {% elif plan.status == "rejected" %}
+    <p>{% trans "La proposition n'a pas été validée." %}</p>
+  {% elif plan.safe_message %}
+    <p>{{ plan.safe_message }}</p>
+  {% else %}
+    <p class="muted">{% trans "Aucune proposition n'a encore été demandée." %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'learning:plan_suggest' plan.id %}" style="margin-top:12px">
+    {% csrf_token %}
+    <label><input type="checkbox" name="request_human_review" value="true"> {% trans "Demander une validation humaine" %}</label>
+    {% if edubot_mock_mode %}<input type="hidden" name="mock_scenario" value="answered">{% endif %}
+    <button class="btn" type="submit">{% trans "Demander une proposition" %}</button>
+  </form>
+</section>
+<form method="post" action="{% url 'learning:plan_delete' plan.id %}" style="margin-top:16px">
+  {% csrf_token %}
+  <input type="hidden" name="confirm" value="yes">
+  <button class="btn-ghost" type="submit">{% trans "Supprimer ce planning" %}</button>
+</form>
+{% endblock %}

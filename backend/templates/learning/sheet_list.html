@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load i18n edubot_labels %}
+{% block title %}{% trans "Fiches de révision" %}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between"><h1>{% trans "Fiches de révision" %}</h1><a class="btn" href="{% url 'learning:sheet_create' %}">{% trans "Nouvelle fiche" %}</a></header>
+<div class="grid">{% for sheet in sheets %}<article class="panel"><a href="{% url 'learning:sheet_detail' sheet.id %}">{{ sheet.title }}</a><p><span class="badge badge-{{ sheet.status }}">{{ sheet|activity_status }}</span></p></article>{% empty %}<p class="panel empty">{% trans "Aucune fiche pour le moment." %}</p>{% endfor %}</div>
+{% endblock %}

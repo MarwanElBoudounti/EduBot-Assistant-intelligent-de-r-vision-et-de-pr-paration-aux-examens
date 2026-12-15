@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load i18n static edubot_labels %}
+{% block title %}{{ conversation.title }}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+  <div>
+    <h1 style="margin:0">{{ conversation.title }}</h1>
+    {% if conversation.subject %}<p class="muted">{{ conversation.subject.name }}</p>{% endif %}
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="{% url 'chatbot:rename' conversation.id %}">
+      {% csrf_token %}
+      <input class="field" name="title" value="{{ conversation.title }}" aria-label="{% trans 'Renommer' %}" style="width:220px">
+      <button class="btn-ghost" type="submit">{% trans "Renommer" %}</button>
+    </form>
+    <a class="btn-ghost" href="{% url 'chatbot:export' conversation.id %}">{% trans "Exporter" %}</a>
+    <button class="btn-ghost" type="button" data-open-dialog="delete-conversation">{% trans "Supprimer" %}</button>
+  </div>
+</header>
+<dialog id="delete-conversation" data-confirm>
+  <form method="post" action="{% url 'chatbot:delete' conversation.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="confirm" value="yes">
+    <h2>{% trans "Supprimer cette conversation ?" %}</h2>
+    <p class="muted">{% trans "L'historique local sera effacé. Cette action ne modifie pas n8n." %}</p>
+    <button class="btn" type="submit">{% trans "Supprimer" %}</button>
+    <button class="btn-ghost" type="button" data-close-dialog>{% trans "Annuler" %}</button>
+  </form>
+</dialog>
+<section class="chat-log" data-chat-log style="margin-top:18px">
+  {% for item in prepared %}
+    <article class="bubble {{ item.message.role }}" {% if item.ai_id %}data-request-id="{{ item.ai_id }}"{% endif %} {% if item.message.status == "pending_review" and item.ai_id %}data-auto-poll="{% url 'reviews_api:status' item.ai_id %}" data-request-id="{{ item.ai_id }}"{% endif %}>
+      {% if item.message.role == "user" %}
+        {{ item.public_content }}
+      {% else %}
+        <p class="muted">{{ item.message.status|status_label }}{% if item.mock %} · {% trans "simulation" %}{% endif %}</p>
+        {% if item.html %}
+          <div class="markdown">{{ item.html|safe }}</div>
+          <button class="btn-ghost" type="button" data-copy-answer="{{ item.message.content }}">{% trans "Copier la réponse" %}</button>
+        {% elif item.message.status == "pending_review" %}
+          <p>{% trans "Cette réponse est en attente de validation. Son contenu reste masqué." %}</p>
+          <button class="btn-ghost" type="button" data-manual-poll="{% url 'reviews_api:status' item.ai_id %}">{% trans "Actualiser" %}</button>
+        {% elif item.message.status == "rejected" %}
+          <p>{% trans "La réponse n'a pas été validée." %}</p>
+        {% elif item.safe_message %}
+          <p>{{ item.safe_message }}</p>
+        {% elif not item.learning_url %}
+          <p>{% trans "Réponse indisponible." %}</p>
+        {% endif %}
+        {% if item.learning_url %}
+          <p><a class="btn" href="{{ item.learning_url }}">{{ item.learning_label }}</a></p>
+        {% endif %}
+        {% if item.quality is not None %}<p class="muted">{% trans "Score de qualité IA" %} : {{ item.quality }}</p>{% endif %}
+        {% for source in item.sources %}
+          <p class="muted">{% trans "Source" %} : {{ source.source }}{% if source.is_simulated %} ({% trans "simulée" %}){% endif %}</p>
+        {% empty %}
+          {% if item.html %}
+            <p class="muted">{% trans "Aucune source documentaire n'accompagne cette réponse." %}</p>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </article>
+  {% empty %}
+    <p class="empty muted">{% trans "Posez une question de cours. La réponse arrivera en une fois, lorsque le service aura terminé." %}</p>
+  {% endfor %}
+</section>
+<p class="panel" data-waiting hidden>{% trans "EduBot prépare la réponse complète. Ce n'est pas un flux en direct." %}</p>
+<form class="panel composer" data-chat-form method="post" data-send-url="{% url 'chatbot_api:send' conversation.id %}" data-poll-interval="{{ edubot_poll_interval }}" data-poll-max="{{ edubot_poll_max }}">
+  {% csrf_token %}
+  <label class="sr-only" for="message">{% trans "Message" %}</label>
+  <textarea id="message" name="message" class="field" placeholder="{% trans 'Écrivez votre question. Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne.' %}"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    {% for suggestion in suggestions %}
+      <button class="btn-ghost" type="button" data-suggestion="{{ suggestion }}">{{ suggestion }}</button>
+    {% endfor %}
+  </div>
+  <label><input type="checkbox" name="request_human_review" value="true"> {% trans "Demander une validation humaine" %}</label>
+  {% if edubot_mock_mode %}
+    <label>{% trans "Scénario de simulation" %}
+      <select class="field" name="mock_scenario">
+        <option value="answered">{% trans "Réponse simulée" %}</option>
+        <option value="pending_review">{% trans "Validation en attente" %}</option>
+        <option value="approved">{% trans "Puis décision approuvée" %}</option>
+        <option value="rejected">{% trans "Puis décision refusée" %}</option>
+        <option value="service_unavailable">{% trans "Service indisponible" %}</option>
+        <option value="quota">{% trans "Quota atteint" %}</option>
+        <option value="timeout">{% trans "Délai dépassé" %}</option>
+        <option value="invalid_json">{% trans "Réponse illisible" %}</option>
+      </select>
+    </label>
+  {% endif %}
+  <button class="btn" type="submit" data-send>{% trans "Envoyer" %}</button>
+</form>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

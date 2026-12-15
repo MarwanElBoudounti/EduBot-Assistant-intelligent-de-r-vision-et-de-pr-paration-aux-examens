@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Tableau de bord" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Pilotage" %}</h1>
+<p class="muted">{% trans "Chiffres calculés sur les enregistrements Django. Ils ne résument pas Google Sheets ni tout n8n." %}</p>
+<div class="grid stats">
+  {% include "partials/stat.html" with label="Utilisateurs" value=stats.users %}
+  {% include "partials/stat.html" with label="Documents" value=stats.documents %}
+  {% include "partials/stat.html" with label="Matières" value=stats.subjects %}
+  {% include "partials/stat.html" with label="Demandes IA" value=stats.requests %}
+  {% include "partials/stat.html" with label="Réponses automatiques" value=stats.automatic_rate %}
+  {% include "partials/stat.html" with label="Part de validation humaine" value=stats.human_rate %}
+  {% include "partials/stat.html" with label="Taux d'approbation" value=stats.approval_rate %}
+  {% include "partials/stat.html" with label="Taux de refus" value=stats.rejection_rate %}
+  {% include "partials/stat.html" with label="Taux d'erreurs" value=stats.error_rate %}
+  {% include "partials/stat.html" with label="Score moyen de qualité IA" value=stats.quality_average %}
+</div>
+<section class="panel" style="margin-top:16px">
+  <h2>{% trans "Évolution de l'activité" %}</h2>
+  {% if stats.series.labels %}
+    {{ stats.series|json_script:"series-data" }}
+    <canvas id="activityChart" height="110"></canvas>
+  {% else %}
+    <p class="empty muted">{% trans "Pas encore de données réelles à afficher." %}</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/charts.js' %}"></script>{% endblock %}

@@ -1,0 +1,80 @@
+{% load i18n %}
+<aside class="sidebar" data-sidebar>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">E</div>
+    <div class="brand-copy">
+      <strong>{{ edubot_site_name }}</strong>
+      <small>{% trans "Révision intelligente" %}</small>
+    </div>
+  </div>
+  <nav class="side-nav">
+    <a class="nav-link" href="{% url 'core:dashboard' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span class="nav-label">{% trans "Tableau de bord" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'chatbot:create' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="nav-label">{% trans "Nouvelle conversation" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'chatbot:home' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5V14a2.5 2.5 0 0 1-2.5 2.5H9l-4 3v-13z"/></svg>
+      <span class="nav-label">{% trans "Assistant IA" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'chatbot:history' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg>
+      <span class="nav-label">{% trans "Historique" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'documents:library' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h9.5A2.5 2.5 0 0 1 18 7v12.5H8.5A2.5 2.5 0 0 0 6 22z"/><path d="M6 4.5A2.5 2.5 0 0 1 8.5 7H18"/></svg>
+      <span class="nav-label">{% trans "Bibliothèque" %}</span>
+    </a>
+    <p class="nav-section">{% trans "Apprendre" %}</p>
+    <a class="nav-link" href="{% url 'learning:quiz_list' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h11M8 12h11M8 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+      <span class="nav-label">{% trans "QCM et Quiz" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'learning:exam_list' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V9h5.5"/></svg>
+      <span class="nav-label">{% trans "Examens blancs" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'learning:sheet_list' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v14H6z"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+      <span class="nav-label">{% trans "Fiches de révision" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'learning:exercise_list' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 9 6l5 10.5"/><path d="M6 13h6M14 18h6"/></svg>
+      <span class="nav-label">{% trans "Exercices" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'learning:plan_list' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/></svg>
+      <span class="nav-label">{% trans "Planning de révision" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'learning:results' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V10M12 19V5M19 19v-7"/></svg>
+      <span class="nav-label">{% trans "Mes résultats" %}</span>
+    </a>
+    <a class="nav-link" href="{% url 'reviews:list' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 14.1 9l4.9.4-3.7 3.2 1.1 4.8L12 15.8 7.6 17.4 8.7 12.6 5 9.4 9.9 9z"/></svg>
+      <span class="nav-label">{% trans "Validations" %}</span>
+    </a>
+    {% if edubot_is_admin %}
+      <p class="nav-section">{% trans "Administration" %}</p>
+      <a class="nav-link" href="{% url 'accounts:users' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M4.5 18.5a4.5 4.5 0 0 1 9 0M17 11.5h4M19 9.5v4"/></svg>
+        <span class="nav-label">{% trans "Utilisateurs" %}</span>
+      </a>
+      <a class="nav-link" href="{% url 'documents:assignments' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11M8 12h11M8 17h7"/><circle cx="4.5" cy="7" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17" r="1"/></svg>
+        <span class="nav-label">{% trans "Matières des enseignants" %}</span>
+      </a>
+      <a class="nav-link" href="{% url 'core:monitoring' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>
+        <span class="nav-label">{% trans "Monitoring" %}</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin:index' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/></svg>
+        <span class="nav-label">{% trans "Administration technique" %}</span>
+      </a>
+    {% endif %}
+  </nav>
+</aside>

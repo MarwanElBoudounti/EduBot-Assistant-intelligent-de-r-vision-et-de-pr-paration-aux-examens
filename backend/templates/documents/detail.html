@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ document.original_filename }}{% endblock %}
+{% block content %}
+<article class="panel">
+  <h1>{{ document.title }}</h1>
+  <p class="muted">{{ document.subject.name }} · {{ document.original_filename }}</p>
+  <p><span class="badge badge-{{ document.status }}">{{ document.get_status_display }}</span></p>
+  <p class="muted">{% trans "Empreinte" %} {{ document.sha256 }}</p>
+  {% if document.index_note %}<p>{{ document.index_note }}</p>{% endif %}
+  {% if document.error_message %}<p>{{ document.error_message }}</p>{% endif %}
+  <iframe title="{{ document.original_filename }}" src="{% url 'documents:file' document.id %}" style="width:100%;min-height:70vh;border:1px solid var(--line);border-radius:16px"></iframe>
+</article>
+{% endblock %}

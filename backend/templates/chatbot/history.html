@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Historique" %}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between;align-items:center">
+  <h1>{% trans "Historique" %}</h1>
+  <a class="btn" href="{% url 'chatbot:create' %}">{% trans "Nouvelle conversation" %}</a>
+</header>
+<div class="grid">
+  {% for conversation in conversations %}
+    <article class="panel">
+      <a href="{% url 'chatbot:detail' conversation.id %}"><strong>{{ conversation.title }}</strong></a>
+      <p class="muted">{{ conversation.updated_at }}</p>
+      <button class="btn-ghost" type="button" data-open-dialog="delete-{{ conversation.id }}">{% trans "Supprimer" %}</button>
+      <dialog id="delete-{{ conversation.id }}" data-confirm>
+        <form method="post" action="{% url 'chatbot:delete' conversation.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="confirm" value="yes">
+          <p>{% trans "Supprimer cette conversation ?" %}</p>
+          <button class="btn" type="submit">{% trans "Supprimer" %}</button>
+          <button class="btn-ghost" type="button" data-close-dialog>{% trans "Annuler" %}</button>
+        </form>
+      </dialog>
+    </article>
+  {% empty %}
+    <p class="panel empty">{% trans "Aucune conversation pour le moment." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

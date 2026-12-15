@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Utilisateurs" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Utilisateurs" %}</h1>
+<div class="grid">
+  {% for account in users %}
+    <form class="panel" method="post" action="{% url 'accounts:user_role' account.id %}">
+      {% csrf_token %}
+      <strong>{{ account.username }}</strong>
+      <p class="muted">{{ account.email }} · {{ account.profile.get_role_display }}</p>
+      <label>{% trans "Rôle" %}
+        <select class="field" name="role">
+          <option value="student" {% if account.profile.role == "student" %}selected{% endif %}>{% trans "Étudiant" %}</option>
+          <option value="teacher" {% if account.profile.role == "teacher" %}selected{% endif %}>{% trans "Enseignant" %}</option>
+          <option value="admin" {% if account.profile.role == "admin" %}selected{% endif %}>{% trans "Administrateur" %}</option>
+        </select>
+      </label>
+      <label><input type="checkbox" name="is_active" {% if account.is_active %}checked{% endif %}> {% trans "Compte actif" %}</label>
+      <p><button class="btn" type="submit">{% trans "Mettre à jour" %}</button></p>
+    </form>
+  {% endfor %}
+</div>
+{% endblock %}

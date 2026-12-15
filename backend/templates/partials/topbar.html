@@ -1,0 +1,50 @@
+{% load i18n %}
+<header class="topbar">
+  <button class="icon-btn" type="button" data-sidebar-toggle aria-label="{% trans 'Menu' %}">☰</button>
+  <form class="search-form" action="{% url 'core:search' %}" method="get" role="search">
+    <label class="sr-only" for="q">{% trans "Recherche" %}</label>
+    <input id="q" name="q" value="{{ request.GET.q }}" placeholder="{% trans 'Rechercher une conversation ou un document' %}">
+  </form>
+  <div class="menu" data-menu>
+    <button class="icon-btn notify-btn" type="button" aria-label="{% trans 'Notifications' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5h12l-1.2-2V10a4.8 4.8 0 0 0-9.6 0v4.5z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg>
+      {% if edubot_unread_count %}<span class="notify-count">{{ edubot_unread_count }}</span>{% endif %}
+    </button>
+    <div class="menu-panel">
+      {% for note in edubot_unread %}
+        <form method="post" action="{% url 'core:read_notification' note.id %}">
+          {% csrf_token %}
+          <button class="btn-ghost" type="submit">{{ note.title }}</button>
+        </form>
+      {% empty %}
+        <p class="muted">{% trans "Aucune notification." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+  <form action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="sr-only" for="language">{% trans "Langue" %}</label>
+    <select id="language" name="language" class="field" onchange="this.form.submit()" style="width:auto">
+      {% get_current_language as LANGUAGE_CODE %}
+      {% get_available_languages as LANGUAGES %}
+      {% for code, name in LANGUAGES %}
+        <option value="{{ code }}" {% if code == LANGUAGE_CODE %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <button class="icon-btn" type="button" data-theme-toggle aria-label="{% trans 'Thème' %}">◐</button>
+  <div class="menu" data-menu>
+    <button class="icon-btn user-chip" type="button">
+      <span class="avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+      <span>{{ user.username }}</span>
+    </button>
+    <div class="menu-panel">
+      <a class="nav-link" href="{% url 'accounts:profile' %}">{% trans "Profil" %}</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="btn-ghost" type="submit">{% trans "Déconnexion" %}</button>
+      </form>
+    </div>
+  </div>
+</header>

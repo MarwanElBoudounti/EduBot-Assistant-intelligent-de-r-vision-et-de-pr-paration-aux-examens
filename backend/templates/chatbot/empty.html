@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Assistant IA" %}{% endblock %}
+{% block content %}
+<section class="panel empty">
+  <h1>{% trans "Assistant IA" %}</h1>
+  <p class="muted">{% trans "Commencez une conversation pour interroger les cours indexés." %}</p>
+  <a class="btn" href="{% url 'chatbot:create' %}">{% trans "Nouvelle conversation" %}</a>
+</section>
+{% endblock %}

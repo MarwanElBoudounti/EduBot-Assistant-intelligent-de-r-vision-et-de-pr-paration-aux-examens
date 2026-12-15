@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Planning de révision" %}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+  <h1>{% trans "Planning de révision" %}</h1>
+  <a class="btn" href="{% url 'learning:plan_create' %}">{% trans "Nouveau planning" %}</a>
+</header>
+<section class="panel" style="margin-top:16px">
+  <h2>{% trans "Calendrier des échéances" %}</h2>
+  {% for plan in plans %}
+    <p>
+      <a href="{% url 'learning:plan_detail' plan.id %}">{{ plan.title }}</a>
+      · {{ plan.get_priority_display }}
+      · {% if plan.exam_date %}{{ plan.exam_date }}{% else %}{% trans "sans date" %}{% endif %}
+      {% if plan.subject %}· {{ plan.subject.name }}{% endif %}
+    </p>
+  {% empty %}
+    <p class="empty muted">{% trans "Aucun planning enregistré." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

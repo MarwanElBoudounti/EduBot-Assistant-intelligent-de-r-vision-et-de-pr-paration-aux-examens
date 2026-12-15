@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Inscription" %} · EduBot{% endblock %}
+{% block content %}
+<form class="panel" method="post" style="max-width:560px;margin:auto">
+  {% csrf_token %}
+  <h1>{% trans "Inscription étudiante" %}</h1>
+  <p class="muted">{% trans "Les comptes enseignant et administrateur sont créés par un administrateur." %}</p>
+  {{ form.as_p }}
+  <button class="btn" type="submit">{% trans "Créer le compte" %}</button>
+</form>
+{% endblock %}

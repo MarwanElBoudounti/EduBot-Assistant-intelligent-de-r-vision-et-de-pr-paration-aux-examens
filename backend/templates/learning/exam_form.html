@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Nouvel examen" %}{% endblock %}
+{% block content %}
+<form class="panel" method="post" style="max-width:640px">{% csrf_token %}<h1>{% trans "Nouvel examen blanc" %}</h1>{{ form.as_p }}{% if edubot_mock_mode %}<input type="hidden" name="mock_scenario" value="answered">{% endif %}<button class="btn" type="submit">{% trans "Générer" %}</button></form>
+{% endblock %}

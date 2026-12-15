@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n edubot_labels %}
+{% block title %}{% trans "Exercice" %}{% endblock %}
+{% block content %}
+<article class="panel">
+  <h1>{% trans "Énoncé" %}</h1>
+  <p>{{ exercise.statement|linebreaksbr }}</p>
+  <p><span class="badge badge-{{ exercise.status }}">{{ exercise|activity_status }}</span> {% if exercise.is_mock %}· {% trans "simulation" %}{% endif %}</p>
+  {% if html %}<div class="markdown">{{ html|safe }}</div>{% else %}<p>{{ exercise.safe_message }}</p>{% endif %}
+</article>
+{% endblock %}

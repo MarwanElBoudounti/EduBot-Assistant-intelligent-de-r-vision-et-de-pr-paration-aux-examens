@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n edubot_labels %}
+{% block title %}{% trans "Validation" %}{% endblock %}
+{% block content %}
+<article class="panel">
+  <p><span class="badge badge-{{ ai_request.status }}">{{ ai_request.status|status_label }}</span> {% if ai_request.is_mock %}· {% trans "simulation" %}{% endif %}</p>
+  <h1>{% trans "Question" %}</h1>
+  <p>{{ ai_request.user_message.content }}</p>
+  {% if show_answer %}
+    <h2>{% trans "Réponse visible" %}</h2>
+    <div class="markdown">{{ ai_request.assistant_message.content|linebreaksbr }}</div>
+  {% elif ai_request.status == "rejected" %}
+    <p>{% trans "La réponse n'a pas été validée. Le brouillon n'est pas affiché." %}</p>
+  {% else %}
+    <p>{% trans "Le contenu non validé reste masqué." %}</p>
+  {% endif %}
+  {% if ai_request.status == "pending_review" %}
+    <form method="post" action="{% url 'reviews:refresh' ai_request.id %}">
+      {% csrf_token %}
+      <button class="btn" type="submit">{% trans "Actualiser le statut" %}</button>
+    </form>
+  {% endif %}
+  {% if ai_request.human_review and ai_request.human_review.poll_note %}
+    <p class="muted">{{ ai_request.human_review.poll_note }}</p>
+  {% endif %}
+</article>
+{% endblock %}

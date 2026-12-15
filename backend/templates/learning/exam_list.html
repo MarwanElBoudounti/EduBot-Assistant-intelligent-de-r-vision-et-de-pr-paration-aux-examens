@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% load i18n edubot_labels %}
+{% block title %}{% trans "Examens blancs" %}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between"><h1>{% trans "Examens blancs" %}</h1><a class="btn" href="{% url 'learning:exam_create' %}">{% trans "Nouvel examen" %}</a></header>
+<div class="grid">{% for exam in exams %}<article class="panel"><a href="{% url 'learning:exam_detail' exam.id %}">{{ exam.title }}</a><p><span class="badge badge-{{ exam.status }}">{{ exam|activity_status }}</span></p></article>{% empty %}<p class="panel empty">{% trans "Aucun examen pour le moment." %}</p>{% endfor %}</div>
+{% endblock %}

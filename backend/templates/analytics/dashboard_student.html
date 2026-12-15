@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Tableau de bord" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Tableau de bord" %}</h1>
+<div class="grid stats">
+  {% include "partials/stat.html" with label="Conversations" value=stats.conversations %}
+  {% include "partials/stat.html" with label="Questions" value=stats.questions %}
+  {% include "partials/stat.html" with label="Quiz" value=stats.quizzes %}
+  {% include "partials/stat.html" with label="Examens" value=stats.exams %}
+  {% include "partials/stat.html" with label="Fiches" value=stats.sheets %}
+  {% include "partials/stat.html" with label="Plannings" value=stats.plans %}
+  {% include "partials/stat.html" with label="Moyenne pédagogique" value=stats.average %}
+  {% include "partials/stat.html" with label="Validations en attente" value=stats.pending %}
+</div>
+<div class="grid layout-split">
+  <section class="panel">
+    <h2>{% trans "Activité récente" %}</h2>
+    {% if stats.series.labels %}
+      {{ stats.series|json_script:"series-data" }}
+      <canvas id="activityChart" height="120"></canvas>
+    {% else %}
+      <p class="empty muted">{% trans "Aucune activité enregistrée pour le moment." %}</p>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <h2>{% trans "Matières étudiées" %}</h2>
+    {% for name in stats.subjects %}<p>{{ name }}</p>{% empty %}<p class="muted">{% trans "Aucune matière associée pour le moment." %}</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/charts.js' %}"></script>{% endblock %}

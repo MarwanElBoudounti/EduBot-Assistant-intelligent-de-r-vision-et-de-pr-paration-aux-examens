@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n edubot_labels %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<article class="panel">
+  <h1>{{ quiz.title }}</h1>
+  <p><span class="badge badge-{{ quiz.status }}">{{ quiz|activity_status }}</span> {% if quiz.is_mock %}· {% trans "simulation" %}{% endif %}</p>
+  {% if quiz.safe_message %}<p>{{ quiz.safe_message }}</p>{% endif %}
+  {% if quiz.status == "ready" and not quiz.started_at and not reveal %}
+    <p>{% trans "Le questionnaire est prêt. Les corrections restent masquées jusqu'à l'envoi de vos réponses." %}</p>
+    <form method="post" action="{% url 'learning:quiz_start' quiz.id %}">
+      {% csrf_token %}
+      <button class="btn" type="submit">{% trans "Commencer le QCM" %}</button>
+    </form>
+  {% elif quiz.status == "ready" and not reveal %}
+    <form method="post" action="{% url 'learning:quiz_submit' quiz.id %}">
+      {% csrf_token %}
+      {% for question in questions %}
+        <fieldset class="question-card">
+          <legend>{{ question.position }}. {{ question.prompt }}</legend>
+          {% for choice in question.choices %}
+            <label class="choice"><input type="radio" name="{{ question.position }}" value="{{ forloop.counter0 }}" required> <span>{{ choice }}</span></label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <button class="btn" type="submit">{% trans "Envoyer mes réponses" %}</button>
+    </form>
+  {% elif quiz.status == "ready" and reveal %}
+    <h2>{% trans "Résultat" %}</h2>
+    {% for attempt in quiz.attempts.all %}
+      <p>{{ attempt.score }} / {{ attempt.max_score }}</p>
+    {% endfor %}
+    <h2>{% trans "Correction" %}</h2>
+    {% for question in questions %}
+      <p><strong>{{ question.position }}. {{ question.prompt }}</strong></p>
+      <p>{% trans "Bonne réponse" %} : {{ question.choices|choice_at:question.correct_index }}</p>
+      <p>{{ question.explanation }}</p>
+    {% endfor %}
+  {% elif quiz.status == "pending_review" %}
+    <p>{% trans "Ce QCM est en attente de validation. Les questions, les réponses et le brouillon restent masqués." %}</p>
+    {% if quiz.ai_request_id %}
+      <form method="post" action="{% url 'reviews:refresh' quiz.ai_request_id %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">{% trans "Actualiser le statut" %}</button>
+      </form>
+    {% endif %}
+  {% elif quiz.status == "rejected" %}
+    <p>{% trans "Ce QCM n'a pas été validé. Il ne peut pas être commencé." %}</p>
+    <p><a class="btn" href="{% url 'learning:quiz_create' %}">{% trans "Générer un nouveau QCM" %}</a></p>
+  {% elif quiz.status == "invalid" %}
+    <p>{% trans "Le QCM n'a pas pu être construit. Aucune question n'a été inventée." %}</p>
+  {% endif %}
+</article>
+{% endblock %}

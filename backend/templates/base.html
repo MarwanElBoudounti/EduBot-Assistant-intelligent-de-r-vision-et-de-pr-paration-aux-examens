@@ -1,0 +1,49 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}EduBot{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=4">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("edubot-theme");
+      var theme = stored || "{{ edubot_theme|default:'system' }}";
+      var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.classList.add("dark");
+    })();
+  </script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="sr-only" href="#content">{% trans "Aller au contenu" %}</a>
+  <div class="app-shell">
+    {% if user.is_authenticated %}{% include "partials/sidebar.html" %}{% endif %}
+    <div class="app-main">
+      {% if user.is_authenticated %}
+        {% include "partials/topbar.html" %}
+        {% if edubot_mock_mode %}
+          <div class="mock-banner" role="status">{% trans "Mode simulation actif : les réponses affichées ne proviennent pas de Gemini et ne sont pas des validations d'enseignants." %}</div>
+        {% endif %}
+        {% if messages %}
+          <div class="content flashes">
+            {% for message in messages %}<p class="flash">{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+      <main id="content" class="content">{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script src="{% static 'js/app.js' %}?v=2"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

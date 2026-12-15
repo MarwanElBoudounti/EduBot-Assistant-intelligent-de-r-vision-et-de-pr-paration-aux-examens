@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Paramètres" %}{% endblock %}
+{% block content %}
+<section class="panel" style="max-width:680px">
+  <h1>{% trans "Paramètres" %}</h1>
+  <p>{% trans "Mode simulation" %} : {% if mock_mode %}{% trans "actif" %}{% else %}{% trans "inactif" %}{% endif %}</p>
+  <p class="muted">{% trans "Hôte n8n" %} : {{ n8n_host }}</p>
+  {% if edubot_is_admin and not mock_mode %}
+    <p>{% trans "Clé du chat" %} : {% if chat_key_configured %}{% trans "présente" %}{% else %}{% trans "absente" %}{% endif %}</p>
+    <p>{% trans "Clé d'ingestion" %} : {% if ingest_key_configured %}{% trans "présente" %}{% else %}{% trans "absente" %}{% endif %}</p>
+  {% endif %}
+  <p><a href="{% url 'accounts:profile' %}">{% trans "Préférences du profil" %}</a></p>
+  {% if form %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn" type="submit">{% trans "Enregistrer" %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

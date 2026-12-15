@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Nouveau QCM" %}{% endblock %}
+{% block content %}
+<form class="panel" method="post" style="max-width:640px">
+  {% csrf_token %}
+  <h1>{% trans "Nouveau QCM" %}</h1>
+  <p class="muted">{% trans "Les questions ne sont enregistrées que si la réponse respecte le schéma JSON attendu et si elle est disponible." %}</p>
+  {{ form.as_p }}
+  {% if edubot_mock_mode %}<label>{% trans "Scénario de simulation" %}<select class="field" name="mock_scenario"><option value="answered">answered</option><option value="pending_review">pending_review</option><option value="invalid_json">invalid_json</option></select></label>{% endif %}
+  <button class="btn" type="submit">{% trans "Générer" %}</button>
+</form>
+{% endblock %}

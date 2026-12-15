@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Connexion" %} · EduBot{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-hero">
+    <p class="eyebrow">{% trans "Assistant de révision" %}</p>
+    <h1>EduBot</h1>
+    <p>{% trans "Révisez à partir de vos documents, sans exposer les clés du service d'intelligence artificielle." %}</p>
+  </div>
+  <div class="auth-card">
+    <form class="panel auth-form" method="post">
+      {% csrf_token %}
+      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+      <h2>{% trans "Connexion" %}</h2>
+      {{ form.as_p }}
+      <button class="btn" type="submit">{% trans "Se connecter" %}</button>
+      <p><a href="{% url 'accounts:register' %}">{% trans "Créer un compte étudiant" %}</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

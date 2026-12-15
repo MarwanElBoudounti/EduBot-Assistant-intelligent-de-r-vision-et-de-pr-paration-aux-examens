@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Nouvel exercice" %}{% endblock %}
+{% block content %}
+<form class="panel" method="post" style="max-width:720px">{% csrf_token %}<h1>{% trans "Résoudre un exercice" %}</h1>{{ form.as_p }}{% if edubot_mock_mode %}<input type="hidden" name="mock_scenario" value="answered">{% endif %}<button class="btn" type="submit">{% trans "Résoudre" %}</button></form>
+{% endblock %}

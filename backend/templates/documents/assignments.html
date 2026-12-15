@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Matières des enseignants" %}{% endblock %}
+{% block content %}
+<form class="panel" method="post" style="max-width:640px">
+  {% csrf_token %}
+  <h1>{% trans "Assigner des matières" %}</h1>
+  {{ form.as_p }}
+  <button class="btn" type="submit">{% trans "Enregistrer" %}</button>
+</form>
+<div class="grid" style="margin-top:16px">
+  {% for row in rows %}
+    <form class="panel" method="post" action="{% url 'documents:remove_assignment' row.id %}">
+      {% csrf_token %}
+      <p>{{ row.teacher.username }} · {{ row.subject.name }}</p>
+      <button class="btn-ghost" type="submit">{% trans "Retirer" %}</button>
+    </form>
+  {% empty %}
+    <p class="panel empty">{% trans "Aucune assignation." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

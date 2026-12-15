@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Bibliothèque" %}{% endblock %}
+{% block content %}
+<header style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+  <h1>{% trans "Bibliothèque" %}</h1>
+  {% if can_upload %}<a class="btn" href="{% url 'documents:upload' %}">{% trans "Téléverser un PDF" %}</a>{% endif %}
+</header>
+<form method="get" class="panel" style="display:flex;gap:8px;flex-wrap:wrap">
+  <input class="field" name="q" value="{{ query }}" placeholder="{% trans 'Nom du document' %}" style="max-width:280px">
+  <select class="field" name="subject" style="max-width:280px">
+    <option value="">{% trans "Toutes les matières" %}</option>
+    {% for subject in subjects %}
+      <option value="{{ subject.slug }}" {% if subject.slug == subject_slug %}selected{% endif %}>{{ subject.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">{% trans "Filtrer" %}</button>
+</form>
+<div class="grid" style="margin-top:16px">
+  {% for document in documents %}
+    <article class="panel">
+      <a href="{% url 'documents:detail' document.id %}"><strong>{{ document.original_filename }}</strong></a>
+      <p class="muted">{{ document.subject.name }}</p>
+      <span class="badge badge-{{ document.status }}">{{ document.get_status_display }}</span>
+    </article>
+  {% empty %}
+    <p class="panel empty">{% trans "Aucun document ne correspond. Lancez la synchronisation du corpus si la bibliothèque est encore vide." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

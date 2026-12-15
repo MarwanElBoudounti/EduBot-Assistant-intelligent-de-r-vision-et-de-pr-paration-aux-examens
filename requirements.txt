@@ -1,0 +1,9 @@
+Django==5.2.19
+djangorestframework==3.18.3
+httpx==0.29.0
+python-dotenv==1.2.4
+bleach==6.4.0
+Markdown==3.11.4
+Pillow==11.3.0
+whitenoise==6.12.0
+psycopg[binary]==3.3.9

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Monitoring" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Monitoring" %}</h1>
+<p class="muted">{% trans "Ces contrôles ne lancent ni génération Gemini, ni e-mail, ni indexation." %}</p>
+<div class="grid stats">
+  {% include "partials/service.html" with label="Django" state="available" detail="Cette page est servie par Django." %}
+  {% include "partials/service.html" with label="Base Django" state=database.state detail=database.detail %}
+  {% include "partials/service.html" with label="n8n" state=services.n8n.state detail=services.n8n.detail %}
+  {% include "partials/service.html" with label="Qdrant" state=services.qdrant.state detail=services.qdrant.detail %}
+  {% include "partials/service.html" with label="Ollama" state=services.ollama.state detail=services.ollama.detail %}
+  {% include "partials/service.html" with label="API Chat" state=services.chat.state detail=services.chat.detail %}
+  {% include "partials/service.html" with label="API Status" state=services.status.state detail=services.status.detail %}
+  {% include "partials/service.html" with label="API Ingestion" state=services.ingest.state detail=services.ingest.detail %}
+</div>
+<section class="panel" style="margin-top:16px">
+  <h2>{% trans "Dernière demande enregistrée par Django" %}</h2>
+  {% if last_request %}
+    <p>{{ last_request.created_at }} · {{ last_request.status }} · {{ last_request.user.username }}</p>
+    <p class="muted">{% trans "Ce n'est pas l'historique global de n8n ni de Google Sheets." %}</p>
+  {% else %}
+    <p class="empty muted">{% trans "Aucune demande enregistrée." %}</p>
+  {% endif %}
+  <h2>{% trans "Dernière erreur enregistrée par Django" %}</h2>
+  {% if last_error %}
+    <p>{{ last_error.created_at }} · {{ last_error.status }}</p>
+    {% if last_error.safe_message %}<p>{{ last_error.safe_message }}</p>{% endif %}
+  {% else %}
+    <p class="empty muted">{% trans "Aucune erreur enregistrée." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

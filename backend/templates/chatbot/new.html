@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Nouvelle conversation" %}{% endblock %}
+{% block content %}
+<form class="panel" method="post" style="max-width:560px">
+  {% csrf_token %}
+  <h1>{% trans "Nouvelle conversation" %}</h1>
+  <p class="muted">{% trans "L'identifiant de session est créé sur le serveur et reste lié à votre compte." %}</p>
+  {{ form.as_p }}
+  <button class="btn" type="submit">{% trans "Créer" %}</button>
+</form>
+{% endblock %}

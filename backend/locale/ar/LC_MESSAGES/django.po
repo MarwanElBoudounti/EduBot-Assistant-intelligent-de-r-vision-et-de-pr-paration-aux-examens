@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: EduBot\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Tableau de bord"
+msgstr "لوحة القيادة"
+
+msgid "Nouvelle conversation"
+msgstr "محادثة جديدة"
+
+msgid "Assistant IA"
+msgstr "المساعد الذكي"
+
+msgid "Historique"
+msgstr "السجل"
+
+msgid "Bibliothèque"
+msgstr "المكتبة"
+
+msgid "QCM et Quiz"
+msgstr "اختبارات"
+
+msgid "Examens blancs"
+msgstr "امتحانات تجريبية"
+
+msgid "Fiches de révision"
+msgstr "بطاقات المراجعة"
+
+msgid "Exercices"
+msgstr "تمارين"
+
+msgid "Planning de révision"
+msgstr "خطة المراجعة"
+
+msgid "Monitoring"
+msgstr "المراقبة"
+
+msgid "Mes résultats"
+msgstr "نتائجي"
+
+msgid "Validations"
+msgstr "المراجعات"
+
+msgid "Paramètres"
+msgstr "الإعدادات"
+
+msgid "Recherche"
+msgstr "بحث"
+
+msgid "Notifications"
+msgstr "التنبيهات"
+
+msgid "Connexion"
+msgstr "دخول"
+
+msgid "Déconnexion"
+msgstr "خروج"
+
+msgid "Inscription"
+msgstr "تسجيل"
+
+msgid "Profil"
+msgstr "الملف الشخصي"
+
+msgid "Langue"
+msgstr "اللغة"
+
+msgid "Thème"
+msgstr "المظهر"
+
+msgid "Mode simulation actif : les réponses affichées ne proviennent pas de Gemini et ne sont pas des validations d'enseignants."
+msgstr "وضع المحاكاة مفعّل: الإجابات المعروضة ليست من Gemini وليست قرارات أساتذة."

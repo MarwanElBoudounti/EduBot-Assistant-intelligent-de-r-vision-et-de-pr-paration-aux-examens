@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Tableau de bord" %}{% endblock %}
+{% block content %}
+<h1>{% trans "Suivi pédagogique" %}</h1>
+<div class="grid stats">
+  {% include "partials/stat.html" with label="Demandes autorisées" value=stats.total %}
+  {% include "partials/stat.html" with label="En attente" value=stats.pending %}
+  {% include "partials/stat.html" with label="Approuvées" value=stats.approved %}
+  {% include "partials/stat.html" with label="Refusées" value=stats.rejected %}
+  {% include "partials/stat.html" with label="Réponses directes" value=stats.answered %}
+  {% include "partials/stat.html" with label="Documents des matières" value=stats.documents %}
+</div>
+<section class="panel" style="margin-top:16px">
+  <h2>{% trans "Matières assignées" %}</h2>
+  {% for name in stats.assigned_subjects %}<p>{{ name }}</p>{% empty %}<p class="muted">{% trans "Aucune matière ne vous est encore assignée. Les demandes sans matière restent visibles uniquement par leurs auteurs et les administrateurs." %}</p>{% endfor %}
+</section>
+<section class="panel" style="margin-top:16px">
+  {% if stats.series.labels %}
+    {{ stats.series|json_script:"series-data" }}
+    <canvas id="activityChart" height="100"></canvas>
+  {% else %}
+    <p class="empty muted">{% trans "Aucune décision enregistrée." %}</p>
+  {% endif %}
+  {% for item in stats.recent %}
+    <p><a href="{% url 'reviews:detail' item.id %}">{{ item.user.username }} · {{ item.status }}</a></p>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/charts.js' %}"></script>{% endblock %}

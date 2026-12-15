@@ -1,0 +1,23 @@
+# Limites connues
+
+- Le webhook de chat répond HTTP 200 pour une validation en attente. Le cahier des charges citait aussi le code 202. Django accepte les deux et se fie au champ `status`.
+- La première écriture Google Sheets marque souvent la ligne `pending_review`, y compris quand le chat a déjà répondu `answered`. Django ne consulte le statut que pour les demandes encore en attente, afin de ne pas effacer une réponse déjà affichée.
+- `draft_answer` peut être présent dans la réponse n8n d'une réponse directe. Il n'est ni stocké ni renvoyé.
+- Simple Memory peut réutiliser un contenu pas encore validé. La protection Django ne suffit pas à fermer ce canal. Il faut corriger le workflow avant une ouverture réelle aux étudiants.
+- Le champ binaire d'ingestion `data` est la valeur par défaut du loader n8n, parce que le workflow ne la redéfinit pas. Les métadonnées `source`, `subject` et `document_id` sont, elles, lues explicitement par le workflow.
+- Le statut n8n est appelé avec `EDUBOT_CHAT_KEY`. Aucune troisième variable n'était définie pour un credential différent.
+- Il n'existe pas de réponse d'erreur structurée sur la branche d'ingestion. Un échec peut être un HTTP 500 générique, traduit par un message sûr.
+- Les noms de matières Django sont les noms de dossiers du corpus. Ils peuvent différer des libellés `subject` déjà stockés dans Qdrant.
+- L'index HNSW de Qdrant n'est pas construit tant que la collection reste sous 10000 points. EduBot n'y touche pas.
+- Les statistiques affichent un tiret lorsqu'aucun dénominateur réel n'existe. Elles ne sont pas complétées par des chiffres d'exemple.
+- Tailwind, Chart.js et KaTeX sont chargés depuis un CDN. Sans réseau, la structure CSS locale reste lisible, mais les formules et les graphiques ne sont pas dessinés.
+- Ollama n'est pas utilisé comme modèle de secours. MCP n'est pas branché.
+- Django ne supprime pas les vecteurs Qdrant quand un document est retiré de la bibliothèque.
+- Le workflow EduBot actif n'a pas été modifié. Deux écarts ont été constatés dans son graphe publié :
+  - `Respond Pending Review` répond HTTP 200, pas 202. Django accepte les deux.
+  - Le même nœud `Append or update row in sheet` sert à la fois de journal initial et d'enregistrement de la décision. Sa sortie unique va vers `Restore Response`, puis vers `Human Review Required`. Après Gmail, l'exécution revient donc dans la condition. `Restore Response` recharge le JSON de `Finalize Response`, dont `requires_human_review` reste vrai. La branche Gmail peut ainsi relancer une attente et un nouvel e-mail. Correction à faire dans n8n, seulement après autorisation : séparer `Log Result` et `Save Decision`. `Finalize Response` → `Log Result` → `Restore Response` → `Human Review Required`. Branche fausse → `Respond to Webhook`. Branche vraie → `Respond Pending Review` → Gmail → `Save Decision`, puis fin, sans retour vers `Restore Response` ni `Human Review Required`.
+  - La sortie d'erreur de `AI Quality Reviewer` n'est reliée à aucun nœud. Un échec d'évaluation ne valide pas la réponse, mais il ne renvoie pas non plus le HTTP 503 de `Respond AI Error`. Il faut relier cette sortie d'erreur à `Respond AI Error`, sans la relier à `Finalize Response`.
+- Les trois webhooks utilisent l'authentification d'en-tête. Une seule credential de ce type existe dans n8n : `EDUBOT_CHAT_KEY` et `EDUBOT_INGEST_KEY` doivent recevoir la même valeur, récupérée dans n8n. Elle n'est pas écrite dans le dépôt.
+- Le mode simulation ne se réactive pas lorsqu'une API échoue. Sans clé, Django affiche que la connexion n'est pas configurée et n'envoie pas de réponse pédagogique locale.
+- L'API Chat et l'API Ingestion ne sont pas appelées par la page de monitoring. Leur état y reste « non vérifié ».
+- Le test d'e-mail Gmail avec `request_human_review=true` n'est pas lancé sans confirmation explicite.

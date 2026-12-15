@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}EduBot{% endblock %}
+{% block content %}
+<section class="auth-shell" style="min-height:calc(100vh - 48px)">
+  <div class="auth-hero">
+    <p class="eyebrow">{% trans "Assistant de révision" %}</p>
+    <h1 class="hero-title">Préparez vos examens avec les cours déjà indexés.</h1>
+    <p>EduBot interroge votre base documentaire via le workflow n8n existant. Les validations humaines restent celles des enseignants, par e-mail.</p>
+  </div>
+  <div class="auth-card">
+    <div class="panel" style="width:min(420px,100%)">
+      <h2>{% trans "Commencer" %}</h2>
+      <p class="muted">{% trans "Créez un compte étudiant ou connectez-vous." %}</p>
+      <p><a class="btn" href="{% url 'accounts:login' %}">{% trans "Connexion" %}</a></p>
+      <p><a class="btn-ghost" href="{% url 'accounts:register' %}">{% trans "Inscription" %}</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

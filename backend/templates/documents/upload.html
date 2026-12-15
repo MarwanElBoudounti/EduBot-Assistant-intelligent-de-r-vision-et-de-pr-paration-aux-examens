@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Téléverser un PDF" %}{% endblock %}
+{% block content %}
+<form class="panel" method="post" enctype="multipart/form-data" style="max-width:560px">
+  {% csrf_token %}
+  <h1>{% trans "Téléverser un PDF" %}</h1>
+  <p class="muted">{% trans "Les 29 documents déjà indexés ne sont pas renvoyés. Seul un nouveau PDF est transmis au webhook d'ingestion." %}</p>
+  {{ form.as_p }}
+  <button class="btn" type="submit">{% trans "Enregistrer" %}</button>
+</form>
+{% endblock %}

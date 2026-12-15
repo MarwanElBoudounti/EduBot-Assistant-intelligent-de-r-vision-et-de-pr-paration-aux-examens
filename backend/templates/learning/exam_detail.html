@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n edubot_labels %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<article class="panel">
+  <h1>{{ exam.title }}</h1>
+  <p><span class="badge badge-{{ exam.status }}">{{ exam|activity_status }}</span> · {{ exam.duration_minutes }} min {% if exam.is_mock %}· {% trans "simulation" %}{% endif %}</p>
+  {% if exam.safe_message %}<p>{{ exam.safe_message }}</p>{% endif %}
+  {% if exam.status == "ready" and not exam.started_at and not exam.submitted_at %}
+    <p>{% trans "L'examen est prêt. Les corrections restent masquées jusqu'à la remise de la copie." %}</p>
+    <form method="post" action="{% url 'learning:exam_start' exam.id %}">{% csrf_token %}<button class="btn" type="submit">{% trans "Commencer" %}</button></form>
+  {% elif exam.status == "ready" and not exam.submitted_at %}
+    <p id="timer" data-deadline="{{ deadline|date:'c' }}">{% trans "Chronomètre" %}</p>
+    <form method="post" action="{% url 'learning:exam_submit' exam.id %}">
+      {% csrf_token %}
+      {% for question in exam.questions.all %}
+        <fieldset class="question-card">
+          <legend>{{ question.position }}. {{ question.prompt }} ({{ question.points }} pt)</legend>
+          {% for choice in question.choices %}
+            <label class="choice"><input type="radio" name="{{ question.position }}" value="{{ forloop.counter0 }}"> <span>{{ choice }}</span></label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <button class="btn" type="submit">{% trans "Rendre la copie" %}</button>
+    </form>
+  {% elif exam.submitted_at %}
+    <p>{% trans "Note" %} : {{ exam.score }} / {{ exam.max_score }}{% if exam.timed_out %} · {% trans "temps dépassé" %}{% endif %}</p>
+    {% for question in exam.questions.all %}
+      <p><strong>{{ question.prompt }}</strong></p>
+      <p>{{ question.explanation }}</p>
+    {% endfor %}
+  {% elif exam.status == "pending_review" %}
+    <p>{% trans "Cet examen est en attente de validation. Les questions et le brouillon restent masqués." %}</p>
+    {% if exam.ai_request_id %}
+      <form method="post" action="{% url 'reviews:refresh' exam.ai_request_id %}">{% csrf_token %}<button class="btn" type="submit">{% trans "Actualiser le statut" %}</button></form>
+    {% endif %}
+  {% elif exam.status == "rejected" %}
+    <p>{% trans "Cet examen n'a pas été validé. Il ne peut pas être commencé." %}</p>
+    <p><a class="btn" href="{% url 'learning:exam_create' %}">{% trans "Générer un nouvel examen" %}</a></p>
+  {% elif exam.status == "invalid" %}
+    <p>{% trans "L'examen n'a pas pu être construit. Aucune question n'a été inventée." %}</p>
+  {% endif %}
+</article>
+{% endblock %}
+{% block extra_js %}
+<script>
+  const timer = document.getElementById("timer");
+  if (timer && timer.dataset.deadline) {
+    const end = new Date(timer.dataset.deadline).getTime();
+    setInterval(function () {
+      const left = Math.max(0, end - Date.now());
+      const minutes = Math.floor(left / 60000);
+      const seconds = Math.floor((left % 60000) / 1000);
+      timer.textContent = minutes + ":" + String(seconds).padStart(2, "0");
+    }, 1000);
+  }
+</script>
+{% endblock %}
